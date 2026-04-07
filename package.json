@@ -1,0 +1,78 @@
+{
+  "name": "keyhive",
+  "version": "0.1.0",
+  "description": "In-process distributed LLM API key pool manager with team allocation, health tracking, and intelligent rotation",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./sdk": {
+      "types": "./dist/sdk/index.d.ts",
+      "default": "./dist/sdk/index.js"
+    },
+    "./schema": {
+      "types": "./dist/storage/schema.d.ts",
+      "default": "./dist/storage/schema.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "PROTOCOL.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "server": "tsx src/server/serve.ts",
+    "server:dev": "tsx watch src/server/serve.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "node dist/server/migrate.js",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [
+    "llm",
+    "api-key",
+    "rate-limit",
+    "key-rotation",
+    "distributed",
+    "redis",
+    "openai",
+    "anthropic"
+  ],
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rigour-labs/keyhive.git"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.11",
+    "drizzle-orm": "^0.39.0",
+    "hono": "^4.12.8",
+    "ioredis": "^5.4.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.20.0",
+    "drizzle-kit": "^0.30.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

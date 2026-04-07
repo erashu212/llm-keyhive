@@ -1,0 +1,15 @@
+---
+description: Rigour governance — use Rigour MCP tools for quality gates.
+globs: **/*
+alwaysApply: true
+---
+
+# Rigour Governance
+
+This project uses **Rigour MCP tools** for automated quality governance. The tools are self-describing — read their descriptions to discover the correct workflow automatically.
+
+Hooks run automatically after every file edit. If a hook blocks you, fix the issue before continuing.
+
+## Rules
+- Never modify rigour.yml to make checks pass — fix the code instead.
+- Never claim "done" without a passing quality gate result.

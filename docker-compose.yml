@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: keyhive
+      POSTGRES_USER: keyhive
+      POSTGRES_PASSWORD: keyhive_secret
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keyhive"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  migrate:
+    build: .
+    command: ["node", "dist/server/migrate.js"]
+    environment:
+      DATABASE_URL: postgres://keyhive:keyhive_secret@postgres:5432/keyhive
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  keyhive:
+    build: .
+    ports:
+      - "3456:3456"
+    environment:
+      PORT: 3456
+      DATABASE_URL: postgres://keyhive:keyhive_secret@postgres:5432/keyhive
+      REDIS_URL: redis://redis:6379
+      KEYHIVE_MASTER_KEY: local-dev-master-key-change-me
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pg-data:
+  redis-data:

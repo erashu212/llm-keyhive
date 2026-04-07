@@ -1,0 +1,35 @@
+{
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Write|Edit|MultiEdit",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node /opt/homebrew/Cellar/rigour/5.2.5/libexec/lib/node_modules/@rigour-labs/cli/dist/cli.js hooks check --files \"$TOOL_INPUT_file_path\" --block"
+                    }
+                ]
+            }
+        ],
+        "PreToolUse": [
+            {
+                "matcher": ".*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node /opt/homebrew/Cellar/rigour/5.2.5/libexec/lib/node_modules/@rigour-labs/cli/dist/cli.js hooks check --mode dlp --stdin"
+                    }
+                ]
+            }
+        ]
+    },
+    "mcpServers": {
+        "rigour": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@rigour-labs/mcp"
+            ]
+        }
+    }
+}

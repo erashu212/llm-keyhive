@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "hooks": {
+        "post_write_code": [
+            {
+                "command": "node /opt/homebrew/Cellar/rigour/5.2.5/libexec/lib/node_modules/@rigour-labs/cli/dist/cli.js hooks check --stdin --block"
+            }
+        ],
+        "pre_write_code": [
+            {
+                "command": "node /opt/homebrew/Cellar/rigour/5.2.5/libexec/lib/node_modules/@rigour-labs/cli/dist/cli.js hooks check --mode dlp --stdin"
+            }
+        ]
+    }
+}
