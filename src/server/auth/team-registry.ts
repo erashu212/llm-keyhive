@@ -1,12 +1,18 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { teams } from '../../storage/schema.js';
 
 export interface Team {
   namespace: string;
   tokenHash: string;
+  createdAt: Date;
+}
+
+/** Public team inventory row — never includes token material or hashes. */
+export interface TeamSummary {
+  namespace: string;
   createdAt: Date;
 }
 
@@ -84,6 +90,22 @@ export class TeamRegistry {
       if (ns === namespace) return true;
     }
     return false;
+  }
+
+  /**
+   * Operator inventory of registered namespaces.
+   * Reads Postgres (not only the token cache) so multi-replica registrations appear.
+   * Does not return token hashes or plaintext tokens.
+   */
+  async listTeams(): Promise<TeamSummary[]> {
+    const rows = await this.db
+      .select({
+        namespace: teams.namespace,
+        createdAt: teams.createdAt,
+      })
+      .from(teams)
+      .orderBy(asc(teams.createdAt));
+    return rows;
   }
 
   private hashToken(token: string): string {

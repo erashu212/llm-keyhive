@@ -276,9 +276,18 @@ Run Keyhive as a shared HTTP service for teams that don't embed it in-process. U
 
 ```bash
 export KEYHIVE_MASTER_KEY="your-server-master-key"
+export KEYHIVE_ADMIN_SECRET="your-admin-secret-here"
 export DATABASE_URL="postgres://..."
 export REDIS_URL="redis://..."  # optional
 npm run server
+```
+
+Operator inventory (namespaces only — never team tokens):
+
+```bash
+curl -s -H "Authorization: Bearer $KEYHIVE_ADMIN_SECRET" \
+  http://localhost:3456/teams
+# { "items": [ { "namespace": "acme", "created_at": "..." } ] }
 ```
 
 Connect from any language using the REST API:
