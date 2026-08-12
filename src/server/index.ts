@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import { Pool } from 'pg';
 import { SessionManager } from './auth/session.js';
 import { TeamRegistry } from './auth/team-registry.js';
+import { adminAuthorized, extractAdminCredential, adminSecretInsecure } from './auth/admin.js';
 import { deriveServerSecret, deriveDEK, encryptKey, decryptKey } from './crypto/bank-locker.js';
 import { createKeyManagementRoutes } from './routes/key-management.js';
 import { RedisStore } from '../storage/redis.js';
@@ -23,6 +24,8 @@ export interface KeyhiveServerConfig {
   masterKey: string;
   postgres: { url: string };
   redis?: { url: string };
+  /** Required for GET /teams (and other operator routes). From KEYHIVE_ADMIN_SECRET. */
+  adminSecret?: string;
   defaultStrategy?: RoutingStrategy;
   cooldown?: { rateLimited?: number; quotaExhausted?: number };
   jitter?: number;
@@ -137,6 +140,35 @@ export function createKeyhiveServer(config: KeyhiveServerConfig) {
     } catch (err) {
       return c.json({ error: (err as Error).message }, 409);
     }
+  });
+
+  // ── GET /teams — operator inventory (namespaces only; never tokens) ──
+  app.get('/teams', async (c) => {
+    const adminSecret = config.adminSecret?.trim();
+    if (!adminSecret) {
+      return c.json({ error: 'admin secret not configured' }, 503);
+    }
+    if (adminSecretInsecure(adminSecret)) {
+      return c.json(
+        { error: 'admin secret is a documented placeholder; set a real KEYHIVE_ADMIN_SECRET' },
+        503,
+      );
+    }
+    const provided = extractAdminCredential(
+      c.req.header('Authorization'),
+      c.req.header('X-Keyhive-Admin'),
+    );
+    if (!adminAuthorized(provided, adminSecret)) {
+      return c.json({ error: 'forbidden' }, 403);
+    }
+
+    const items = await teamRegistry.listTeams();
+    return c.json({
+      items: items.map((row) => ({
+        namespace: row.namespace,
+        created_at: row.createdAt.toISOString(),
+      })),
+    });
   });
 
   // ── GET /livez — unauthenticated liveness probe for Docker/Cloud Run/ALB ──

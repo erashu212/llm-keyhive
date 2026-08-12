@@ -7,6 +7,7 @@ const { app, shutdown } = createKeyhiveServer({
   masterKey: process.env['KEYHIVE_MASTER_KEY'] ?? '',
   postgres: { url: process.env['DATABASE_URL'] ?? '' },
   redis: process.env['REDIS_URL'] ? { url: process.env['REDIS_URL'] } : undefined,
+  adminSecret: process.env['KEYHIVE_ADMIN_SECRET'] || undefined,
   port,
 });
 
